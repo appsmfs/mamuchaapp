@@ -119,6 +119,16 @@ textarea{width:100%;min-height:200px;border-radius:12px;border:1.5px solid var(-
 .wpick .g button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font:600 13px 'Nunito Sans',sans-serif;color:var(--ink);padding:4px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wpick .g button.on{border-color:var(--red);color:var(--red)}
 .addw{margin-top:8px}
+/* mis recetas */
+.newr{width:100%;height:54px;border-radius:14px;border:2px dashed var(--red);background:var(--card);color:var(--red);font-weight:800;font-size:16px;margin:8px 0 4px}
+.frm{display:grid;gap:14px;margin:18px 0 30px}
+.frm label{font-weight:800;display:grid;gap:6px}.frm label span{font-weight:400;color:var(--soft);font-size:13px}
+.frm input[type=text],.frm input[type=number]{height:50px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;font-size:16px;width:100%}
+.frm textarea{min-height:150px;font-size:16px}
+.frm .ph{display:flex;gap:12px;align-items:center}.frm .ph img{width:96px;height:64px;object-fit:cover;border-radius:10px;background:var(--chip)}
+.mact{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.mact button{flex:1;min-width:130px;height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:800}
+.mact button.del{color:var(--red);border-color:var(--red)}
 /* bottom nav */
 .nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr 1fr;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
 .nav button{height:64px;border:0;background:none;font-weight:800;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--soft)}
@@ -139,10 +149,10 @@ textarea{width:100%;min-height:200px;border-radius:12px;border:1.5px solid var(-
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>
 {
-const TOMOS=[['all','Todas'],['t1','Freidora'],['t2','Tartas y masas'],['t3','Ensaladas'],['t4','Fiestas'],['u1','Batidos'],['u2','Postres']];
+const TOMOS=[['all','Todas'],['mine','⭐ Mis recetas'],['t1','Freidora'],['t2','Tartas y masas'],['t3','Ensaladas'],['t4','Fiestas'],['u1','Batidos'],['u2','Postres']];
 const LOCK={u1:{code:'BATIDOS-4827',name:'Batidos y licuados',n:80,txt:'80 licuados de frutas, verdes, frappés y granizados para el verano.'},u2:{code:'POSTRES-9163',name:'Postres con fruta y yogur',n:80,txt:'80 postres frescos, casi todos sin horno: copas, vasitos, helados caseros y más.'}};
 const LK='<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
-const TN={t1:'Tomo 1 · Freidora de aire',t2:'Tomo 2 · Tartas y masas',t3:'Tomo 3 · Ensaladas y aderezos',t4:'Tomo 4 · Fiestas',u1:'Extra · Batidos y licuados',u2:'Extra · Postres con fruta y yogur'};
+const TN={mine:'Mis recetas · Mis recetas',t1:'Tomo 1 · Freidora de aire',t2:'Tomo 2 · Tartas y masas',t3:'Tomo 3 · Ensaladas y aderezos',t4:'Tomo 4 · Fiestas',u1:'Extra · Batidos y licuados',u2:'Extra · Postres con fruta y yogur'};
 const MET={freidora:['Freidora','var(--oli)'],horno:['Horno','var(--red)'],hornalla:['Hornalla','var(--mus)'],parrilla:['Parrilla','#7A3B1E'],'sin cocción':['Sin cocción','#5B6B73']};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
@@ -152,12 +162,17 @@ const pack=n=>PK[n]||(PK[n]=fetch('pk/'+n+'.json').then(r=>r.json()).catch(()=>{
 const pad=n=>String(n).padStart(2,'0');
 function fillImgs(root){
   const imgs=[...root.querySelectorAll('img[data-src]')];
-  const io=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;io.unobserve(e.target);const el=e.target,r=BY[el.dataset.src];if(!r)continue;const key=el.dataset.big?'b'+String(r.pb).padStart(3,'0'):'t'+pad(r.pt);pack(key).then(d=>{if(d[r.id])el.src=d[r.id]})}},{rootMargin:'400px'});
+  const io=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;io.unobserve(e.target);const el=e.target,r=BY[el.dataset.src];if(!r)continue;if(r.mine){el.src=r.img||PH;continue}const key=el.dataset.big?'b'+String(r.pb).padStart(3,'0'):'t'+pad(r.pt);pack(key).then(d=>{if(d[r.id])el.src=d[r.id]})}},{rootMargin:'400px'});
   imgs.forEach(i=>io.observe(i));
 }
 let R=[],BY={},st={tomo:'all',sec:'',q:'',n:40},menu=[],servings={};
 try{menu=JSON.parse(localStorage.getItem('mamucha-menu')||'[]')}catch(e){menu=[]}
 let unl=[];try{unl=JSON.parse(localStorage.getItem('mamucha-unl')||'[]')}catch(e){unl=[]}
+let mine=[];try{mine=JSON.parse(localStorage.getItem('mamucha-mine')||'[]')}catch(e){mine=[]}
+const saveMine=()=>{try{localStorage.setItem('mamucha-mine',JSON.stringify(mine));return true}catch(e){return false}};
+const PH='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200"><rect width="300" height="200" fill="#F3E6CF"/><text x="150" y="112" font-size="64" text-anchor="middle">📒</text><text x="150" y="160" font-size="18" font-family="Georgia,serif" fill="#8a6d4a" text-anchor="middle">Receta mía</text></svg>');
+function mkMine(o){return{id:o.id,tomo:'mine',sec:o.cat||'Mis recetas',mine:true,name:o.name,img:o.img||'',cat:o.cat||'',p:o.p||0,notes:o.notes||'',meta:o.p?[['Rinde',o.p+' porciones']]:[],ing:o.ing,steps:o.steps,blocks:o.notes?[['Mis notas',[o.notes]]]:[]}}
+function rebuild(){R=R.filter(r=>!r.mine).concat(mine.map(mkMine));BY={};R.forEach(r=>BY[r.id]=r)}
 const locked=t=>!!LOCK[t]&&!unl.includes(t);
 const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'],MEALS=[['al','Almuerzo'],['ce','Cena']];
 let week={},wp=4;try{const w=JSON.parse(localStorage.getItem('mamucha-week')||'{}');week=w.s||{};wp=w.p||4}catch(e){}
@@ -213,17 +228,18 @@ function unlockHTML(t){const L=LOCK[t];return `<div class="unl" id="unl"><h3>${L
 function home(keepScroll){
   const secs=[...new Set(R.filter(r=>st.tomo==='all'||r.tomo===st.tomo).map(r=>r.sec))];
   const list=filtered();
-  app.innerHTML=`${st.pick?`<div class="pickbar"><span>Elegí la receta para <b>${esc(slotName(st.pick))}</b></span><button id="pkx" type="button">Cancelar</button></div>`:''}<header class="top"><div class="wrap"><small>El libro gordo de Mamucha</small><h1>¿Qué cocinamos hoy?</h1><p>${R.filter(r=>!LOCK[r.tomo]).length.toLocaleString('es-AR')} recetas de los 4 tomos${unl.length?' + extras':''}. Elegí una, decí para cuántos es y te calcula las cantidades.</p>
+  app.innerHTML=`${st.pick?`<div class="pickbar"><span>Elegí la receta para <b>${esc(slotName(st.pick))}</b></span><button id="pkx" type="button">Cancelar</button></div>`:''}<header class="top"><div class="wrap"><small>El libro gordo de Mamucha</small><h1>¿Qué cocinamos hoy?</h1><p>${R.filter(r=>!LOCK[r.tomo]&&!r.mine).length.toLocaleString('es-AR')} recetas de los 4 tomos${unl.length?' + extras':''}${mine.length?' + '+mine.length+(mine.length>1?' tuyas':' tuya'):''}. Elegí una, decí para cuántos es y te calcula las cantidades.</p>
   <div class="search"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="#6E6156" stroke-width="2.5"/><path d="M15 15l6 6" stroke="#6E6156" stroke-width="2.5" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Buscá por plato o ingrediente: pollo, zapallito, vitel toné…" value="${esc(st.q)}" aria-label="Buscar recetas"></div></div></header>
   <div class="wrap"><div class="tabs" role="group" aria-label="Tomo">${TOMOS.map(([k,l])=>`<button type="button" data-t="${k}" aria-pressed="${st.tomo===k}">${locked(k)?LK:''}${l}</button>`).join('')}</div>
-  ${locked(st.tomo)?unlockHTML(st.tomo):''}<div class="row"><select id="sec" aria-label="Sección"><option value="">Todas las secciones</option>${secs.map(s=>`<option ${s===st.sec?'selected':''}>${esc(s)}</option>`).join('')}</select><span class="count">${list.length} recetas</span></div>
-  ${list.length?`<div class="grid" id="grid">${list.slice(0,st.n).map(cardHTML).join('')}</div>${list.length>st.n?'<button class="more" id="more" type="button">Ver más recetas</button>':''}`:'<p class="empty">No encontramos recetas con esa búsqueda. Probá con otra palabra.</p>'}</div>`;
+  ${locked(st.tomo)?unlockHTML(st.tomo):''}${st.tomo==='mine'&&!st.pick?'<button class="newr" id="newr" type="button">+ Cargar una receta mía</button><p class="hint">Tus recetas quedan guardadas en este celular y funcionan igual que las del libro: para cuántos, Mi semana y Mi lista.</p>':''}<div class="row"><select id="sec" aria-label="Sección"><option value="">Todas las secciones</option>${secs.map(s=>`<option ${s===st.sec?'selected':''}>${esc(s)}</option>`).join('')}</select><span class="count">${list.length} recetas</span></div>
+  ${list.length?`<div class="grid" id="grid">${list.slice(0,st.n).map(cardHTML).join('')}</div>${list.length>st.n?'<button class="more" id="more" type="button">Ver más recetas</button>':''}`:st.tomo==='mine'&&!st.q?'<p class="empty">Todavía no cargaste recetas tuyas. Tocá “Cargar una receta mía” y sumá la de la familia.</p>':'<p class="empty">No encontramos recetas con esa búsqueda. Probá con otra palabra.</p>'}</div>`;
   const q=document.getElementById('q');
   q.addEventListener('input',()=>{st.q=q.value;st.n=40;const pos=q.selectionStart;home(true);const q2=document.getElementById('q');q2.focus();q2.setSelectionRange(pos,pos)});
   document.getElementById('sec').addEventListener('change',e=>{st.sec=e.target.value;st.n=40;home(true)});
   app.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{st.tomo=b.dataset.t;st.sec='';st.n=40;home(true)}));
   const mo=document.getElementById('more');if(mo)mo.addEventListener('click',()=>{st.n+=40;const y=scrollY;home(true);scrollTo(0,y)});
   app.querySelectorAll('.card').forEach(c=>c.addEventListener('click',()=>{const r=BY[c.dataset.id];if(locked(r.tomo)){const u=document.getElementById('unl');u.scrollIntoView({behavior:'smooth',block:'center'});document.getElementById('ucode').focus({preventScroll:true});return}if(st.pick){week[st.pick]=r.id;saveW();toast(r.name+' → '+slotName(st.pick));st.pick=null;location.hash='semana';return}st.y=scrollY;st.fromList=true;location.hash=c.dataset.id}));
+  const nr=document.getElementById('newr');if(nr)nr.addEventListener('click',()=>location.hash='nueva');
   const pkx=document.getElementById('pkx');if(pkx)pkx.addEventListener('click',()=>{st.pick=null;location.hash='semana'});
   const uf=document.getElementById('uform');if(uf)uf.addEventListener('submit',e=>{e.preventDefault();const t=uf.dataset.u,v=document.getElementById('ucode').value.trim().toUpperCase().replace(/\s+/g,'');if(v===LOCK[t].code){unl.push(t);try{localStorage.setItem('mamucha-unl',JSON.stringify(unl))}catch(err){}toast('¡Listo! Ya tenés '+LOCK[t].name);home(true)}else{document.getElementById('umsg').textContent='Ese código no es correcto. Copialo tal cual del PDF de tu carpeta de Drive.'}});
   fillImgs(app);
@@ -238,10 +254,10 @@ function recipe(r){
     ${f!==1?`<p class="hint">Las cantidades en rojo ya están recalculadas. Los tiempos no cambian${r.metodo==='freidora'||r.tomo==='t1'?': si es más cantidad, cociná en más tandas':''}.</p>`:''}`:'';
   const tb=r.table?`<div class="box"><h4>${esc(r.table.title)}</h4><div class="scroll"><table><tr>${r.table.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${r.table.rows.map(row=>`<tr>${row.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>${r.table.note?`<p class="hint">${esc(r.table.note)}</p>`:''}</div>`:'';
   app.innerHTML=`<div class="hero"><img data-src="${esc(r.id)}" data-big="1" alt="${esc(r.name)}"><button class="back" id="bk" type="button">← Recetas</button></div>
-  <div class="wrap"><div class="rh"><div class="sec">${esc(TN[r.tomo])} · ${esc(r.sec)}${met}</div><h2>${esc(r.name)}</h2>
+  <div class="wrap"><div class="rh"><div class="sec">${r.mine?'⭐ Mis recetas'+(r.cat?' · '+esc(r.cat):''):esc(TN[r.tomo])+' · '+esc(r.sec)}${met}</div><h2>${esc(r.name)}</h2>
   <div class="chips">${r.meta.map(([k,v])=>`<div class="chip"><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div>
   ${scale}<button class="addm ${inM?'in':''}" id="am" type="button">${inM?'✓ Está en mi lista (tocá para sacarla)':'+ Agregar a mi lista de compras'}</button>
-  <button class="addm addw" id="aw" type="button" aria-expanded="false">📅 Sumar a mi semana</button><div id="wpk"></div></div>
+  <button class="addm addw" id="aw" type="button" aria-expanded="false">📅 Sumar a mi semana</button><div id="wpk"></div>${r.mine?'<div class="mact"><button type="button" id="med">✏️ Editar</button><button type="button" class="del" id="mdel">🗑 Borrar</button></div>':''}</div>
   <div class="cols"><section><h3>Ingredientes</h3><div class="ing">${r.ing.map((t,i)=>`<label><input type="checkbox"><span>${scaleLine(t,f)}</span></label>`).join('')}</div><p class="hint">Tocá cada ingrediente a medida que lo tenés listo.</p></section>
   <section><h3>Paso a paso</h3>${r.steps.map((s,i)=>`<button type="button" class="st"><i>${i+1}</i><span>${esc(s)}</span></button>`).join('')}<p class="hint">Tocá un paso para marcarlo como hecho.</p></section></div>
   ${tb}${r.blocks.map(([h,l])=>`<div class="box ${/Fiestas/.test(h)?'fz':''}"><h4>${esc(h)}</h4>${l.length>1?`<ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:esc(l[0])}</div>`).join('')}
@@ -254,6 +270,9 @@ function recipe(r){
     document.getElementById('mn').addEventListener('click',()=>set(Math.max(min,(servings[r.id]??b.n)-stepv)));
     document.getElementById('pl').addEventListener('click',()=>set(Math.min(b.kind==='molde'?32:200,(servings[r.id]??b.n)+stepv)));}
   document.getElementById('am').addEventListener('click',()=>{const i=menu.findIndex(m=>m.id===r.id);if(i>=0){menu.splice(i,1);toast('La sacaste de tu lista')}else{menu.push({id:r.id,s:servings[r.id]??(b&&b.n)});toast('Agregada a tu lista')}save();badge();const y=scrollY;recipe(r);scrollTo(0,y)});
+  if(r.mine){document.getElementById('med').addEventListener('click',()=>location.hash='editar-'+r.id);
+    const md=document.getElementById('mdel');md.addEventListener('click',()=>{if(!md.dataset.c){md.dataset.c=1;md.textContent='Tocá de nuevo para borrar';return}
+      mine=mine.filter(m=>m.id!==r.id);saveMine();menu=menu.filter(m=>m.id!==r.id);save();Object.keys(week).forEach(k=>{if(week[k]===r.id)delete week[k]});saveW();rebuild();badge();toast('Receta borrada');st.tomo='mine';location.hash=''})}
   const aw=document.getElementById('aw');aw.addEventListener('click',()=>{const box=document.getElementById('wpk');if(box.innerHTML){box.innerHTML='';aw.setAttribute('aria-expanded','false');return}aw.setAttribute('aria-expanded','true');
     box.innerHTML=`<div class="wpick"><p class="hint" style="margin:0 0 8px">¿Qué día la cocinás? Si ya había otra receta, se reemplaza.</p><div class="g"><span></span><b>Almuerzo</b><b>Cena</b>${DAYS.map((d,i)=>`<b>${d}</b>${MEALS.map(([m])=>{const k=i+'-'+m,o=week[k]&&BY[week[k]];return `<button type="button" data-ws="${k}" class="${week[k]===r.id?'on':''}">${o?esc(o.name):'+'}</button>`}).join('')}`).join('')}</div></div>`;
     box.querySelectorAll('[data-ws]').forEach(bt=>bt.addEventListener('click',()=>{week[bt.dataset.ws]=r.id;saveW();toast('Agregada a '+slotName(bt.dataset.ws));box.innerHTML='';aw.setAttribute('aria-expanded','false')}))});
@@ -315,18 +334,44 @@ function menuView(){
   const clr=document.getElementById('clr');if(clr)clr.addEventListener('click',()=>{if(clr.dataset.c){menu=[];re()}else{clr.dataset.c=1;clr.textContent='Tocá de nuevo para vaciar'}});
   const go=document.getElementById('go');if(go)go.addEventListener('click',()=>location.hash='');
 }
+function shrink(file){return new Promise((ok,ko)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const W=640,sc=Math.min(1,W/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.72))};im.onerror=ko;im.src=fr.result};fr.onerror=ko;fr.readAsDataURL(file)})}
+function formView(id){
+  const o=id?mine.find(m=>m.id===id):null;if(id&&!o){location.hash='';return}
+  let img=o?o.img:'';
+  app.innerHTML=`<header class="top"><div class="wrap"><small>Mis recetas</small><h1>${o?'Editar receta':'Cargar una receta mía'}</h1><p>La de la abuela, la que te pasó una amiga, la que inventaste vos. Queda guardada en este celular.</p></div></header>
+  <div class="wrap"><form class="frm" id="mf">
+  <label>Nombre de la receta<input type="text" id="fn" required maxlength="80" placeholder="Ej: Tarta de acelga de la Nona" value="${o?esc(o.name):''}"></label>
+  <label>¿Para cuántas personas es?<span>Así la app te recalcula las cantidades. Dejalo vacío si no aplica.</span><input type="number" id="fp" min="1" max="100" inputmode="numeric" value="${o&&o.p?o.p:''}"></label>
+  <label>Categoría (opcional)<span>Ej: Tartas, Postres, Para el 24…</span><input type="text" id="fc" maxlength="30" value="${o?esc(o.cat):''}"></label>
+  <label>Ingredientes<span>Uno por renglón, con la cantidad adelante. Ej: 500 g de harina · 3 huevos · ½ taza de leche</span><textarea id="fi" required placeholder="500 g de harina&#10;3 huevos&#10;1 atado de acelga">${o?esc(o.ing.join('\n')):''}</textarea></label>
+  <label>Paso a paso<span>Un paso por renglón.</span><textarea id="fs" required placeholder="Hervir la acelga y escurrir.&#10;Mezclar con los huevos y el queso.&#10;Hornear 35 minutos a 180°.">${o?esc(o.steps.join('\n')):''}</textarea></label>
+  <label>Notas o secretos (opcional)<textarea id="fo" style="min-height:90px" placeholder="Ej: queda mejor con queso de rallar del bueno">${o?esc(o.notes):''}</textarea></label>
+  <div><b>Foto (opcional)</b><div class="ph" style="margin-top:6px"><img id="fimg" src="${img||PH}" alt=""><label class="btn2" style="display:inline-flex;align-items:center;cursor:pointer;font-weight:800">📷 ${img?'Cambiar foto':'Agregar foto'}<input type="file" id="ff" accept="image/*" hidden></label></div></div>
+  <p id="fmsg" class="hint" role="alert"></p>
+  <button class="addm" type="submit">${o?'Guardar cambios':'Guardar mi receta'}</button>
+  <button class="lnk" type="button" id="fx">Cancelar</button></form></div>`;
+  document.getElementById('ff').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{img=await shrink(f);document.getElementById('fimg').src=img}catch(err){toast('No pude abrir esa foto')}});
+  document.getElementById('fx').addEventListener('click',()=>history.back());
+  document.getElementById('mf').addEventListener('submit',e=>{e.preventDefault();
+    const lines=v=>v.split('\n').map(x=>x.replace(/^\s*(?:[-•*☐]|\d+[.)])\s*/,'').trim()).filter(Boolean);
+    const d={id:o?o.id:'m'+Date.now().toString(36),name:document.getElementById('fn').value.trim(),p:+document.getElementById('fp').value||0,cat:document.getElementById('fc').value.trim(),ing:lines(document.getElementById('fi').value),steps:lines(document.getElementById('fs').value),notes:document.getElementById('fo').value.trim(),img};
+    if(!d.name||!d.ing.length||!d.steps.length){document.getElementById('fmsg').textContent='Completá el nombre, los ingredientes y los pasos.';return}
+    const prev=mine.slice();if(o)mine[mine.findIndex(m=>m.id===o.id)]=d;else mine.unshift(d);
+    if(!saveMine()){mine=prev;document.getElementById('fmsg').textContent=img?'No hay más lugar en el celular para fotos. Probá guardarla sin foto.':'No se pudo guardar. Revisá que el navegador no esté en modo incógnito.';return}
+    delete servings[d.id];rebuild();toast(o?'Cambios guardados':'¡Receta guardada!');location.replace('#'+d.id)});
+}
 function badge(){const b=document.getElementById('bdg');b.textContent=menu.length;b.hidden=!menu.length}
 function route(){
   const h=location.hash.slice(1);
   const cur=h==='menu'?'nvM':h==='semana'?'nvW':'nvR';['nvR','nvW','nvM'].forEach(n=>{const el=document.getElementById(n);if(n===cur)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
   if(h!==''&&h!=='semana'&&st.pick&&!BY[h])st.pick=null;
-  if(h==='semana'){weekView();scrollTo(0,0)}else if(h==='menu'){menuView();scrollTo(0,0)}else if(BY[h]&&!locked(BY[h].tomo)){recipe(BY[h]);scrollTo(0,0)}else if(BY[h]){st.tomo=BY[h].tomo;home()}else home();
+  if(h==='nueva'){formView();scrollTo(0,0)}else if(h.startsWith('editar-')){formView(h.slice(7));scrollTo(0,0)}else if(h==='semana'){weekView();scrollTo(0,0)}else if(h==='menu'){menuView();scrollTo(0,0)}else if(BY[h]&&!locked(BY[h].tomo)){recipe(BY[h]);scrollTo(0,0)}else if(BY[h]){st.tomo=BY[h].tomo;home()}else home();
 }
 document.getElementById('nvR').addEventListener('click',()=>{st.pick=null;location.hash=''});
 document.getElementById('nvW').addEventListener('click',()=>location.hash='semana');
 document.getElementById('nvM').addEventListener('click',()=>location.hash='menu');
 addEventListener('hashchange',route);
-fetch('recetas.json').then(r=>r.json()).then(d=>{R=d;R.forEach(r=>BY[r.id]=r);badge();route()}).catch(()=>{app.innerHTML='<p class="empty">No se pudieron cargar las recetas. Revisá tu conexión y volvé a abrir la página.</p>'});
+fetch('recetas.json').then(r=>r.json()).then(d=>{R=d;rebuild();badge();route()}).catch(()=>{app.innerHTML='<p class="empty">No se pudieron cargar las recetas. Revisá tu conexión y volvé a abrir la página.</p>'});
 }
 </script>
 </body>
