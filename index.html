@@ -233,7 +233,7 @@ function scaleLine(t,f){
     else if(num.includes('/')){const[a,b]=num.split('/').map(x=>+x.trim());v=a/b}
     else{dec=num.includes(',');v=+num.replace(',','.')}
     return '<mark>'+fmt(v*f,dec)+'</mark>';
-  });
+  }).replace(/<mark>([^<]+)<\/mark>(\s+)(cucharadita|cucharada|taza|lata|sobre|paquete|atado|planta|rodaja|feta|hoja|ramita|pizca|vaso|pocillo|puñado|cabeza|unidad)\b(?!s)/g,(m,n,sp,u)=>{const v=parseFloat(n.replace(',','.').replace(/\s*½/,'.5'));return v>1||/\d\s*½/.test(n)?'<mark>'+n+'</mark>'+sp+(u==='unidad'?'unidades':u+'s'):m});
 }
 // ---------- vistas ----------
 function filtered(){
