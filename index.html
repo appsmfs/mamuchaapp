@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>El libro gordo de Mamucha · App</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#B3261E">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mamucha">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -129,6 +135,11 @@ textarea{width:100%;min-height:200px;border-radius:12px;border:1.5px solid var(-
 .mact{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
 .mact button{flex:1;min-width:130px;height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:800}
 .mact button.del{color:var(--red);border-color:var(--red)}
+/* instalar */
+.inst{background:var(--card);border:2px solid var(--mus);border-radius:16px;padding:12px 14px;margin:12px 0 4px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:start}
+.inst img{width:48px;height:48px;border-radius:12px}.inst b{display:block}.inst p{margin:2px 0 0;font-size:14px;color:var(--soft)}
+.inst ol{margin:6px 0 0;padding-left:18px;font-size:14px}.inst .ia{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.inst .ia button{min-height:40px;border-radius:999px;border:0;padding:0 16px;font-weight:800;background:var(--red);color:#fff}.inst .ia .lnk{background:none;color:var(--soft)}
 /* bottom nav */
 .nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr 1fr;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
 .nav button{height:64px;border:0;background:none;font-weight:800;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--soft)}
@@ -173,6 +184,14 @@ const saveMine=()=>{try{localStorage.setItem('mamucha-mine',JSON.stringify(mine)
 const PH='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200"><rect width="300" height="200" fill="#F3E6CF"/><text x="150" y="112" font-size="64" text-anchor="middle">📒</text><text x="150" y="160" font-size="18" font-family="Georgia,serif" fill="#8a6d4a" text-anchor="middle">Receta mía</text></svg>');
 function mkMine(o){return{id:o.id,tomo:'mine',sec:o.cat||'Mis recetas',mine:true,name:o.name,img:o.img||'',cat:o.cat||'',p:o.p||0,notes:o.notes||'',meta:o.p?[['Rinde',o.p+' porciones']]:[],ing:o.ing,steps:o.steps,blocks:o.notes?[['Mis notas',[o.notes]]]:[]}}
 function rebuild(){R=R.filter(r=>!r.mine).concat(mine.map(mkMine));BY={};R.forEach(r=>BY[r.id]=r)}
+const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+let instEv=null,instOff=false;try{instOff=localStorage.getItem('mamucha-inst')==='1'}catch(e){}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;const b=document.getElementById('instb');if(b)b.hidden=false});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+function instHTML(){if(STANDALONE||instOff||st.pick)return '';
+  const steps=IOS?'<ol><li>Tocá el botón de compartir (el cuadrado con la flecha ↑) abajo en Safari.</li><li>Elegí <b style="display:inline">“Agregar a inicio”</b>.</li></ol>':'<ol><li>Tocá los tres puntitos ⋮ arriba a la derecha de Chrome.</li><li>Elegí <b style="display:inline">“Agregar a la pantalla principal”</b> o <b style="display:inline">“Instalar app”</b>.</li></ol>';
+  return `<div class="inst" id="inst"><img src="icon-192.png" alt=""><div><b>📲 Guardala como app en tu celular</b><p>Te queda el ícono de Mamucha en la pantalla y la abrís con un toque.</p>${steps}<div class="ia"><button type="button" id="instb" ${instEv?'':'hidden'}>Instalar ahora</button><button type="button" class="lnk" id="instx">Ya está, no mostrar más</button></div></div></div>`}
 const locked=t=>!!LOCK[t]&&!unl.includes(t);
 const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'],MEALS=[['al','Almuerzo'],['ce','Cena']];
 let week={},wp=4;try{const w=JSON.parse(localStorage.getItem('mamucha-week')||'{}');week=w.s||{};wp=w.p||4}catch(e){}
@@ -230,7 +249,7 @@ function home(keepScroll){
   const list=filtered();
   app.innerHTML=`${st.pick?`<div class="pickbar"><span>Elegí la receta para <b>${esc(slotName(st.pick))}</b></span><button id="pkx" type="button">Cancelar</button></div>`:''}<header class="top"><div class="wrap"><small>El libro gordo de Mamucha</small><h1>¿Qué cocinamos hoy?</h1><p>${R.filter(r=>!LOCK[r.tomo]&&!r.mine).length.toLocaleString('es-AR')} recetas de los 4 tomos${unl.length?' + extras':''}${mine.length?' + '+mine.length+(mine.length>1?' tuyas':' tuya'):''}. Elegí una, decí para cuántos es y te calcula las cantidades.</p>
   <div class="search"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="#6E6156" stroke-width="2.5"/><path d="M15 15l6 6" stroke="#6E6156" stroke-width="2.5" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Buscá por plato o ingrediente: pollo, zapallito, vitel toné…" value="${esc(st.q)}" aria-label="Buscar recetas"></div></div></header>
-  <div class="wrap"><div class="tabs" role="group" aria-label="Tomo">${TOMOS.map(([k,l])=>`<button type="button" data-t="${k}" aria-pressed="${st.tomo===k}">${locked(k)?LK:''}${l}</button>`).join('')}</div>
+  <div class="wrap">${instHTML()}<div class="tabs" role="group" aria-label="Tomo">${TOMOS.map(([k,l])=>`<button type="button" data-t="${k}" aria-pressed="${st.tomo===k}">${locked(k)?LK:''}${l}</button>`).join('')}</div>
   ${locked(st.tomo)?unlockHTML(st.tomo):''}${st.tomo==='mine'&&!st.pick?'<button class="newr" id="newr" type="button">+ Cargar una receta mía</button><p class="hint">Tus recetas quedan guardadas en este celular y funcionan igual que las del libro: para cuántos, Mi semana y Mi lista.</p>':''}<div class="row"><select id="sec" aria-label="Sección"><option value="">Todas las secciones</option>${secs.map(s=>`<option ${s===st.sec?'selected':''}>${esc(s)}</option>`).join('')}</select><span class="count">${list.length} recetas</span></div>
   ${list.length?`<div class="grid" id="grid">${list.slice(0,st.n).map(cardHTML).join('')}</div>${list.length>st.n?'<button class="more" id="more" type="button">Ver más recetas</button>':''}`:st.tomo==='mine'&&!st.q?'<p class="empty">Todavía no cargaste recetas tuyas. Tocá “Cargar una receta mía” y sumá la de la familia.</p>':'<p class="empty">No encontramos recetas con esa búsqueda. Probá con otra palabra.</p>'}</div>`;
   const q=document.getElementById('q');
@@ -239,6 +258,8 @@ function home(keepScroll){
   app.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{st.tomo=b.dataset.t;st.sec='';st.n=40;home(true)}));
   const mo=document.getElementById('more');if(mo)mo.addEventListener('click',()=>{st.n+=40;const y=scrollY;home(true);scrollTo(0,y)});
   app.querySelectorAll('.card').forEach(c=>c.addEventListener('click',()=>{const r=BY[c.dataset.id];if(locked(r.tomo)){const u=document.getElementById('unl');u.scrollIntoView({behavior:'smooth',block:'center'});document.getElementById('ucode').focus({preventScroll:true});return}if(st.pick){week[st.pick]=r.id;saveW();toast(r.name+' → '+slotName(st.pick));st.pick=null;location.hash='semana';return}st.y=scrollY;st.fromList=true;location.hash=c.dataset.id}));
+  const ib=document.getElementById('instb');if(ib)ib.addEventListener('click',async()=>{if(!instEv)return;instEv.prompt();const r=await instEv.userChoice.catch(()=>({}));instEv=null;if(r.outcome==='accepted'){instOff=true;try{localStorage.setItem('mamucha-inst','1')}catch(e){}home(true)}});
+  const ix=document.getElementById('instx');if(ix)ix.addEventListener('click',()=>{instOff=true;try{localStorage.setItem('mamucha-inst','1')}catch(e){}document.getElementById('inst').remove()});
   const nr=document.getElementById('newr');if(nr)nr.addEventListener('click',()=>location.hash='nueva');
   const pkx=document.getElementById('pkx');if(pkx)pkx.addEventListener('click',()=>{st.pick=null;location.hash='semana'});
   const uf=document.getElementById('uform');if(uf)uf.addEventListener('submit',e=>{e.preventDefault();const t=uf.dataset.u,v=document.getElementById('ucode').value.trim().toUpperCase().replace(/\s+/g,'');if(v===LOCK[t].code){unl.push(t);try{localStorage.setItem('mamucha-unl',JSON.stringify(unl))}catch(err){}toast('¡Listo! Ya tenés '+LOCK[t].name);home(true)}else{document.getElementById('umsg').textContent='Ese código no es correcto. Copialo tal cual del PDF de tu carpeta de Drive.'}});
